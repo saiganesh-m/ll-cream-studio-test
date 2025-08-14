@@ -1,12 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Filter, Grid, List, Heart, Eye, ArrowRight } from 'lucide-react';
+import { Filter, Grid, List, Heart, Eye, ArrowRight, Search, Sparkles, Star, Clock, Award } from 'lucide-react';
 
 const Designs: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'masonry'>('masonry');
   const [sortBy, setSortBy] = useState('newest');
   const [favorites, setFavorites] = useState<number[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (heroRef.current) {
+        const rect = heroRef.current.getBoundingClientRect();
+        setMousePosition({
+          x: (e.clientX - rect.left) / rect.width,
+          y: (e.clientY - rect.top) / rect.height,
+        });
+      }
+    };
+
+    const heroElement = heroRef.current;
+    if (heroElement) {
+      heroElement.addEventListener('mousemove', handleMouseMove);
+      return () => heroElement.removeEventListener('mousemove', handleMouseMove);
+    }
+  }, []);
 
   const filters = [
     { id: 'all', name: 'ALL SPACES', count: 24 },
@@ -124,9 +145,15 @@ const Designs: React.FC = () => {
     }
   ];
 
-  const filteredDesigns = activeFilter === 'all' 
-    ? designs 
-    : designs.filter(design => design.category === activeFilter);
+  const filteredDesigns = designs.filter(design => {
+    const matchesCategory = activeFilter === 'all' || design.category === activeFilter;
+    const matchesSearch = searchQuery === '' || 
+      design.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      design.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      design.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      design.style.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   const sortedDesigns = [...filteredDesigns].sort((a, b) => {
     switch (sortBy) {
@@ -154,36 +181,138 @@ const Designs: React.FC = () => {
   return (
     <div className="min-h-screen pt-24">
       {/* Hero Header */}
-      <section className="relative py-20 px-6 bg-gradient-to-b from-cream-100 to-white overflow-hidden">
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-          }} />
+      <section 
+        ref={heroRef}
+        className="relative py-32 px-6 bg-gradient-to-br from-cream-50 via-white to-cream-100 overflow-hidden"
+      >
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0">
+          {/* Floating Orbs */}
+          <div 
+            className="absolute w-96 h-96 bg-gradient-to-br from-cream-200/30 to-orange-100/20 rounded-full blur-3xl animate-pulse"
+            style={{
+              left: `${20 + mousePosition.x * 10}%`,
+              top: `${10 + mousePosition.y * 5}%`,
+              transform: `translate(-50%, -50%) scale(${0.8 + mousePosition.x * 0.4})`,
+              animationDuration: '4s'
+            }}
+          />
+          <div 
+            className="absolute w-64 h-64 bg-gradient-to-br from-orange-100/20 to-cream-200/30 rounded-full blur-2xl animate-bounce"
+            style={{
+              right: `${15 + mousePosition.y * 8}%`,
+              bottom: `${20 + mousePosition.x * 6}%`,
+              transform: `translate(50%, 50%) scale(${1 + mousePosition.y * 0.3})`,
+              animationDuration: '6s',
+              animationDelay: '1s'
+            }}
+          />
+          
+          {/* Grid Pattern */}
+          <div className="absolute inset-0 opacity-[0.02]">
+            <div className="absolute inset-0" style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+            }} />
+          </div>
+          
+          {/* Geometric Accents */}
+          <div className="absolute top-16 left-12 opacity-10">
+            <Sparkles size={24} className="text-orange-300 animate-spin" style={{animationDuration: '12s'}} />
+          </div>
+          <div className="absolute top-32 right-24 opacity-15">
+            <Star size={16} className="text-cream-600 animate-pulse" style={{animationDuration: '3s'}} />
+          </div>
+          <div className="absolute bottom-24 left-32 opacity-10">
+            <Award size={20} className="text-orange-400 animate-bounce" style={{animationDuration: '4s'}} />
+          </div>
         </div>
         
-        <div className="relative max-w-7xl mx-auto text-center">
-          <h1 className="font-serif text-5xl md:text-7xl font-medium mb-8 tracking-tight animate-fade-in">
-            Design Collection
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light leading-relaxed animate-slide-up">
-            Each space is a canvas where stories unfold. Browse by room, style, or the emotions they evoke.
-          </p>
+        <div className="relative max-w-7xl mx-auto">
+          {/* Header Content */}
+          <div className="text-center mb-16">
+            <div className="mb-6">
+              <span className="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm border border-cream-200 rounded-full text-sm tracking-[0.15em] text-gray-600 font-medium animate-fade-in">
+                <Sparkles size={16} className="mr-2 text-orange-400" />
+                CURATED COLLECTION
+              </span>
+            </div>
+            
+            <h1 className="font-serif text-6xl md:text-8xl lg:text-9xl font-light mb-8 tracking-tighter animate-fade-in">
+              <span className="block text-gray-900">Design</span>
+              <span className="block text-gray-600 italic">Collection</span>
+            </h1>
+            
+            <p className="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto font-light leading-relaxed mb-12 animate-slide-up">
+              Discover spaces that tell stories. Each design is crafted to inspire,
+              <br className="hidden md:block" />
+              nurture, and transform the way you live.
+            </p>
+            
+            {/* Search Bar */}
+            <div className="max-w-2xl mx-auto mb-16 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                  <Search size={20} className="text-gray-400" />
+                </div>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by style, location, or room type..."
+                  className="w-full pl-14 pr-6 py-5 text-lg border border-gray-200 rounded-2xl bg-white/90 backdrop-blur-sm focus:border-black focus:outline-none focus:ring-0 transition-all duration-300 shadow-lg hover:shadow-xl"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute inset-y-0 right-0 pr-6 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
           
-          {/* Quick Stats */}
-          <div className="flex justify-center items-center mt-12 space-x-12 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-            <div className="text-center">
-              <div className="text-3xl font-serif font-light text-gray-800">120+</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 mt-1">HOMES STYLED</div>
+          {/* Enhanced Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-slide-up" style={{ animationDelay: '0.4s' }}>
+            <div className="text-center group">
+              <div className="mb-3">
+                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Star size={24} className="text-orange-400" />
+                </div>
+              </div>
+              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">120+</div>
+              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Projects</div>
             </div>
-            <div className="w-px h-12 bg-gray-300"></div>
-            <div className="text-center">
-              <div className="text-3xl font-serif font-light text-gray-800">15</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 mt-1">ROOM TYPES</div>
+            
+            <div className="text-center group">
+              <div className="mb-3">
+                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Grid size={24} className="text-orange-400" />
+                </div>
+              </div>
+              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">15</div>
+              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Room Types</div>
             </div>
-            <div className="w-px h-12 bg-gray-300"></div>
-            <div className="text-center">
-              <div className="text-3xl font-serif font-light text-gray-800">4</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 mt-1">DESIGN AWARDS</div>
+            
+            <div className="text-center group">
+              <div className="mb-3">
+                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Award size={24} className="text-orange-400" />
+                </div>
+              </div>
+              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">4</div>
+              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Awards</div>
+            </div>
+            
+            <div className="text-center group">
+              <div className="mb-3">
+                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Clock size={24} className="text-orange-400" />
+                </div>
+              </div>
+              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">2024</div>
+              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Latest</div>
             </div>
           </div>
         </div>

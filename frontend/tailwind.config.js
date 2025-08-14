@@ -28,6 +28,15 @@ export default {
         'gradient-x': 'gradient-x 15s ease infinite',
         'wiggle': 'wiggle 1s ease-in-out infinite',
         'scale-pulse': 'scalePulse 2s infinite',
+        // Enhanced animations for scroll effects
+        'slide-in-left': 'slideInLeft 1s ease-out',
+        'slide-in-right': 'slideInRight 1s ease-out',
+        'fade-in-up': 'fadeInUp 1s ease-out',
+        'fade-in-down': 'fadeInDown 1s ease-out',
+        'scale-in': 'scaleIn 0.8s ease-out',
+        'rotate-in': 'rotateIn 0.8s ease-out',
+        'elastic': 'elastic 1s ease-out',
+        'smooth-bounce': 'smoothBounce 2s ease-out',
       },
       keyframes: {
         fadeIn: {
@@ -79,6 +88,42 @@ export default {
         scalePulse: {
           '0%, 100%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(1.05)' },
+        },
+        // Enhanced scroll animations
+        slideInLeft: {
+          '0%': { opacity: '0', transform: 'translateX(-100px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        slideInRight: {
+          '0%': { opacity: '0', transform: 'translateX(100px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        fadeInUp: {
+          '0%': { opacity: '0', transform: 'translateY(30px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        fadeInDown: {
+          '0%': { opacity: '0', transform: 'translateY(-30px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        rotateIn: {
+          '0%': { opacity: '0', transform: 'rotate(-10deg) scale(0.9)' },
+          '100%': { opacity: '1', transform: 'rotate(0deg) scale(1)' },
+        },
+        elastic: {
+          '0%': { transform: 'scale(0)' },
+          '50%': { transform: 'scale(1.1)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        smoothBounce: {
+          '0%, 20%, 53%, 80%, 100%': { transform: 'translate3d(0,0,0)' },
+          '40%, 43%': { transform: 'translate3d(0,-15px,0)' },
+          '70%': { transform: 'translate3d(0,-7px,0)' },
+          '90%': { transform: 'translate3d(0,-3px,0)' },
         },
       },
       letterSpacing: {

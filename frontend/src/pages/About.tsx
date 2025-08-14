@@ -5,7 +5,7 @@ const About: React.FC = () => {
   return (
     <div className="min-h-screen pt-24">
       {/* Hero Section */}
-      <section className="relative h-screen flex items-center overflow-hidden">
+      {/* <section className="relative h-screen flex items-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -23,7 +23,7 @@ const About: React.FC = () => {
             Every space we create is born from a deep understanding of how design can transform not just rooms, but lives.
           </p>
         </div>
-      </section>
+      </section> */}
 
       {/* Founder Story */}
       <section className="py-20 px-6">
