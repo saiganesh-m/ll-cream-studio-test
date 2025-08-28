@@ -1,14 +1,48 @@
 import React, { useEffect, useState, useRef } from 'react';
+// Hero carousel images and content
+const heroSlides = [
+  {
+    image: '/hero-section-1.JPG',
+    headline: 'Transforming Spaces. Elevating Lifestyles.',
+    tagline: 'Luxury. Innovation. Personalization.'
+  },
+  {
+    image: '/beds-overview.jpg',
+    headline: 'Ready-to-Move-In Perfection.',
+    tagline: 'Turnkey interiors for modern living.'
+  },
+  {
+    image: '/lights-1.jpg',
+    headline: 'Inspired by Light. Defined by Detail.',
+    tagline: 'Ambience, artistry, and atmosphere.'
+  }
+];
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowDown, Instagram, MessageCircle, Phone, Star, Sparkles } from 'lucide-react';
+import { LoadingScreen } from '../components/LoadingComponents';
+import EnhancedConsultationBooking from '../components/EnhancedConsultationBooking';
 
 const Home: React.FC = () => {
   const [scrollY, setScrollY] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [showHeadline, setShowHeadline] = useState(true);
+  // Hero carousel auto-advance
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setShowHeadline(false);
+      setTimeout(() => {
+        setHeroIndex((prev) => (prev + 1) % heroSlides.length);
+        setShowHeadline(true);
+      }, 400); // fade out headline before switching
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
   const signatureSpacesRef = useRef<HTMLDivElement>(null);
   const whatWeBelieveRef = useRef<HTMLDivElement>(null);
@@ -115,61 +149,89 @@ const Home: React.FC = () => {
   const signatureSpaces = [
     {
       title: 'LIVING',
-      image: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      path: '/designs?category=living'
+      image: '/sofas-1.jpg',
+      path: '/designs?category=living',
+      headline: 'Luxury Living Spaces',
+      description: 'Sophisticated sanctuaries where life unfolds in comfort and style.',
+      size: 'large'
     },
     {
       title: 'KITCHEN',
-      image: 'https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      path: '/designs?category=kitchen'
+      image: '/kitchen-overview-1.jpg',
+      path: '/designs?category=kitchen',
+      headline: 'Modern Kitchens',
+      description: 'Culinary theaters where gastronomy meets excellence.',
+      size: 'small'
+    },
+    {
+      title: 'WARDROBE',
+      image: '/wardrobe-complete-desgin.jpg',
+      path: '/designs?category=wardrobe',
+      headline: 'Designer Wardrobes',
+      description: 'Personalized storage solutions that blend form and function.',
+      size: 'small'
     },
     {
       title: 'BEDROOM',
-      image: 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      path: '/designs?category=bedroom'
+      image: '/beds-2.jpg',
+      path: '/designs?category=bedroom',
+      headline: 'Serene Bedrooms',
+      description: 'Private retreats for rest and renewal.',
+      size: 'large'
     },
     {
       title: 'OFFICE',
-      image: 'https://images.pexels.com/photos/667838/pexels-photo-667838.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      path: '/designs?category=office'
+      image: '/studio-outdoor-2.jpg',
+      path: '/designs?category=office',
+      headline: 'Inspiring Offices',
+      description: 'Environments that fuel creativity and productivity.',
+      size: 'large'
+    },
+    {
+      title: 'LIGHTING',
+      image: '/lights-12.JPG',
+      path: '/designs?category=lighting',
+      headline: 'Ambient Lighting',
+      description: 'Innovative lighting solutions that transform spaces.',
+      size: 'small'
     }
   ];
 
   const lookbookImages = [
     {
-      title: 'Modern Rustic Kitchen',
-      description: 'Where culinary artistry meets contemporary design',
-      image: 'https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1400',
+      title: 'Modern Stainless Kitchen',
+      description: 'Modular, hygienic, and smart kitchens for modern living.',
+      image: '/kitchen_with_shelves.jpg',
       category: 'Kitchen Design'
     },
     {
-      title: 'Minimalist Living Space',
-      description: 'Clean lines and thoughtful simplicity',
-      image: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1400',
+      title: 'Elegant Living Room',
+      description: 'Sophisticated sanctuaries where life unfolds in comfort and style.',
+      image: '/sofas-1.jpg',
       category: 'Living Room'
     },
     {
       title: 'Serene Bedroom Retreat',
-      description: 'A sanctuary for rest and reflection',
-      image: 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg?auto=compress&cs=tinysrgb&w=1400',
+      description: 'A sanctuary for rest and reflection.',
+      image: '/beds-2.jpg',
       category: 'Bedroom Design'
     },
     {
-      title: 'Executive Office Design',
-      description: 'Productivity meets sophisticated style',
-      image: 'https://images.pexels.com/photos/667838/pexels-photo-667838.jpeg?auto=compress&cs=tinysrgb&w=1400',
+      title: 'Contemporary Office',
+      description: 'Inspiring environments that fuel creativity and productivity.',
+      image: '/studio-outdoor-2.jpg',
       category: 'Office Space'
     },
     {
-      title: 'Spa-Inspired Bathroom',
-      description: 'Daily rituals transformed into luxury',
-      image: 'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=1400',
-      category: 'Bathroom Design'
+      title: 'Designer Wardrobe',
+      description: 'Customizable wardrobes with premium materials and finishes.',
+      image: '/wardrobe-1.jpg',
+      category: 'Wardrobe Design'
     },
     {
-      title: 'Scandinavian Dining',
-      description: 'Nordic elegance for gathering moments',
-      image: 'https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=1400',
+      title: 'Luxury Dining',
+      description: 'Solid wood dining for elegant gatherings.',
+      image: '/kitchen-10.jpg',
       category: 'Dining Room'
     }
   ];
@@ -223,32 +285,17 @@ const Home: React.FC = () => {
     }
   };
 
-  // Loading Screen Component
-  const LoadingScreen = () => (
-    <div className={`fixed inset-0 z-50 bg-cream-50 flex items-center justify-center transition-opacity duration-1000 ${isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-      <div className="text-center">
-        <div className="relative">
-          <div className="w-16 h-16 border-2 border-cream-300 border-t-black rounded-full animate-spin mx-auto mb-4"></div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Sparkles size={16} className="text-black animate-pulse" />
-          </div>
-        </div>
-        <p className="font-serif text-lg tracking-[0.2em] text-gray-600 animate-pulse">
-          LL CREAM STUDIO
-        </p>
-      </div>
-    </div>
-  );
+
 
   return (
     <div className="min-h-screen relative">
-      <LoadingScreen />
+      <LoadingScreen isLoading={isLoading} />
       
       
       {/* Revolutionary Hero Section */}
       <section ref={heroRef} data-section="hero" className="relative h-screen flex items-center justify-center overflow-hidden">
         {/* Enhanced Dynamic Background Particles */}
-        <div className="absolute inset-0">
+  <div className="absolute inset-0">
           {[...Array(40)].map((_, i) => (
             <div
               key={i}
@@ -266,6 +313,8 @@ const Home: React.FC = () => {
         </div>
         
         {/* Professional Floating Geometric Elements */}
+  {/* Soft overlay gradient for text contrast */}
+  <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/30 to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-0 pointer-events-none">
           {/* Large Floating Orbs with visible animations */}
           <div 
@@ -351,9 +400,9 @@ const Home: React.FC = () => {
         
         {/* Enhanced Background with Advanced Parallax */}
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform transition-all duration-1000"
           style={{
-            backgroundImage: 'url(https://images.pexels.com/photos/1571468/pexels-photo-1571468.jpeg?auto=compress&cs=tinysrgb&w=1600)',
+            backgroundImage: `url(${heroSlides[heroIndex].image})`,
             transform: `translateY(${scrollY * 0.5}px) scale(1.1)`,
             filter: 'brightness(0.7) contrast(1.1)'
           }}
@@ -608,37 +657,46 @@ const Home: React.FC = () => {
         </div>
         
         {/* Main Hero Content with Modern Typography */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12">
+  <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-12">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             {/* Left side - Main content */}
             <div className="text-white w-full">
               {/* Brand mark / Studio identifier */}
-              <div className="overflow-hidden mb-8">
+              <div className="overflow-hidden mb-6">
                 <div className="flex items-center space-x-4 transform animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                  <div className="w-12 h-px bg-white/60" />
-                  <span className="text-white/80 text-sm tracking-[0.3em] font-light uppercase">LL Cream Studio</span>
+                  <div className="w-10 h-px bg-white/60" />
+                  <span className="text-white/80 text-xs md:text-sm tracking-[0.3em] font-light uppercase">LL Cream Studio</span>
                 </div>
+              </div>
+              {/* Elegant tagline */}
+              <div className="mb-4 min-h-[1.5em]">
+                <span
+                  className={`block text-white/70 text-base md:text-lg font-light tracking-widest uppercase transition-opacity duration-500 ${showHeadline ? 'opacity-100' : 'opacity-0'}`}
+                  style={{ letterSpacing: '0.2em', animationDelay: '0.15s' }}
+                >
+                  {heroSlides[heroIndex].tagline}
+                </span>
               </div>
               
               {/* Enhanced Main Title with modern typography */}
-              <div className="mb-8 w-full">
-                <h1 className="font-serif font-medium leading-[0.85] transform animate-slide-up w-full">
-                  <div className="w-full mb-2">
-                    <span className="block text-4xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight" style={{ animationDelay: '0.2s' }}>INTERIOR</span>
-                  </div>
-                  <div className="w-full mb-2">
-                    <span className="block text-4xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight" style={{ animationDelay: '0.3s' }}>DESIGN</span>
-                  </div>
-                  <div className="w-full">
-                    <span className="block text-2xl md:text-4xl lg:text-5xl xl:text-6xl text-white/90 font-light tracking-tight" style={{ animationDelay: '0.4s' }}>STUDIO</span>
-                  </div>
+              <div className="mb-8 w-full min-h-[5.5em]">
+                <h1 className="font-serif font-semibold leading-[1.05] transform animate-slide-up w-full">
+                  <span
+                    className={`block text-3xl md:text-6xl xl:text-7xl tracking-tight mb-2 drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] transition-opacity duration-500 ${showHeadline ? 'opacity-100' : 'opacity-0'}`}
+                    style={{ animationDelay: '0.2s' }}
+                  >
+                    {heroSlides[heroIndex].headline}
+                  </span>
+                  <span className="block text-lg md:text-2xl lg:text-3xl text-white/90 font-light tracking-tight mb-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]" style={{ animationDelay: '0.3s' }}>
+                    Full-service interior design studio for turnkey, ready-to-move-in homes & offices.
+                  </span>
                 </h1>
               </div>
               
               {/* Enhanced Description */}
               <div className="overflow-hidden mb-10">
-                <p className="text-lg md:text-xl lg:text-2xl text-white/90 font-light leading-relaxed max-w-xl transform animate-slide-up" style={{ animationDelay: '0.5s' }}>
-                  Creating sophisticated interiors that blend timeless elegance with contemporary functionality for modern living.
+                <p className="text-base md:text-lg lg:text-xl text-white/80 font-light leading-relaxed max-w-xl transform animate-slide-up drop-shadow-[0_2px_8px_rgba(0,0,0,0.25)]" style={{ animationDelay: '0.5s' }}>
+                  Where innovation, quality, and your vision meet.
                 </p>
               </div>
               
@@ -646,27 +704,24 @@ const Home: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-6 transform animate-slide-up" style={{ animationDelay: '0.6s' }}>
                 <Link
                   to="/designs"
-                  className="group relative inline-flex items-center justify-center px-8 py-4 bg-white text-black hover:bg-white/90 transition-all duration-500 tracking-[0.15em] text-sm font-medium overflow-hidden"
+                  className="group relative inline-flex items-center justify-center px-8 py-4 bg-white text-black transition-all duration-500 tracking-[0.15em] text-sm font-medium overflow-hidden border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-white/80"
                   onClick={() => {
-                    // Scroll to top after navigation
                     setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
                   }}
                 >
                   <span className="relative z-10">PORTFOLIO</span>
-                  <ArrowRight size={16} className="ml-3 transition-transform duration-300 group-hover:translate-x-1" />
-                  
-                  {/* Hover effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-gray-100 to-white transform scale-x-0 origin-right transition-transform duration-500 group-hover:scale-x-100" />
+                  <ArrowRight size={16} className="ml-3 transition-transform duration-300 group-hover:translate-x-2 group-hover:scale-110" />
+                  {/* Glowing border on hover */}
+                  <div className="absolute inset-0 rounded bg-gradient-to-r from-gray-100 to-white opacity-0 group-hover:opacity-100 group-hover:shadow-[0_0_16px_4px_rgba(255,255,255,0.25)] transition-all duration-500 pointer-events-none" />
                 </Link>
-                
                 <Link
                   to="/about"
-                  className="group relative inline-flex items-center justify-center px-8 py-4 border-2 border-white/80 text-white hover:border-white transition-all duration-500 tracking-[0.15em] text-sm font-light overflow-hidden"
+                  className="group relative inline-flex items-center justify-center px-8 py-4 border-2 border-white/80 text-white transition-all duration-500 tracking-[0.15em] text-sm font-light overflow-hidden focus:outline-none focus:ring-2 focus:ring-white/80"
                 >
                   <span className="relative z-10 transition-colors duration-500 group-hover:text-black">ABOUT US</span>
-                  
-                  {/* Fill effect */}
-                  <div className="absolute inset-0 bg-white transform scale-y-0 origin-bottom transition-transform duration-500 group-hover:scale-y-100" />
+                  <ArrowRight size={16} className="ml-3 transition-transform duration-300 group-hover:translate-x-2 group-hover:scale-110 group-hover:text-black" />
+                  {/* Glowing border on hover */}
+                  <div className="absolute inset-0 rounded bg-white opacity-0 group-hover:opacity-100 group-hover:shadow-[0_0_16px_4px_rgba(255,255,255,0.25)] transition-all duration-500 pointer-events-none" />
                 </Link>
               </div>
             </div>
@@ -695,13 +750,22 @@ const Home: React.FC = () => {
                   <p className="text-white/80 text-sm font-light mb-4 leading-relaxed">
                     Ready to transform your space? Let's discuss your vision.
                   </p>
-                  <Link 
-                    to="/contact" 
-                    className="inline-flex items-center text-white/90 hover:text-white text-sm font-light tracking-[0.1em] group transition-colors duration-300"
-                  >
-                    <span>START PROJECT</span>
-                    <ArrowRight size={14} className="ml-2 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
+                  <div className="flex flex-col gap-3">
+                    <button
+                      onClick={() => setIsBookingOpen(true)}
+                      className="inline-flex items-center text-white/90 hover:text-white text-sm font-light tracking-[0.1em] group transition-colors duration-300"
+                    >
+                      <span>BOOK CONSULTATION</span>
+                      <ArrowRight size={14} className="ml-2 transition-transform duration-300 group-hover:translate-x-1" />
+                    </button>
+                    <Link 
+                      to="/contact" 
+                      className="inline-flex items-center text-white/60 hover:text-white/90 text-xs font-light tracking-[0.1em] group transition-colors duration-300"
+                    >
+                      <span>Or get in touch</span>
+                      <ArrowRight size={12} className="ml-2 transition-transform duration-300 group-hover:translate-x-1" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -709,6 +773,17 @@ const Home: React.FC = () => {
         </div>
 
         {/* Enhanced Scroll Indicator */}
+        {/* Hero carousel indicators */}
+        <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 flex gap-3 z-30">
+          {heroSlides.map((slide, idx) => (
+            <button
+              key={idx}
+              onClick={() => { setHeroIndex(idx); setShowHeadline(false); setTimeout(() => setShowHeadline(true), 400); }}
+              className={`w-3 h-3 rounded-full border-2 ${heroIndex === idx ? 'bg-white border-white' : 'bg-white/30 border-white/40'} transition-all duration-300`}
+              aria-label={`Go to slide ${idx + 1}`}
+            />
+          ))}
+        </div>
         <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/70">
           <div className="flex flex-col items-center animate-bounce">
             <span className="text-xs tracking-[0.2em] mb-2 font-light">SCROLL TO DISCOVER</span>
@@ -759,145 +834,105 @@ const Home: React.FC = () => {
 
           {/* Outstanding Collage-Style Showcase */}
           <div className="relative mb-24">
-            {/* Collage Grid Container */}
-            <div className="grid grid-cols-12 grid-rows-8 gap-4 lg:gap-6 h-[140vh] lg:h-[120vh] xl:h-[100vh]">
+            {/* Masonry-inspired Collage Container */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
               {signatureSpaces.map((space, index) => {
-                // Dynamic collage positioning for outstanding visual impact
-                const collagePositions = [
-                  { // LIVING - Large feature piece (top-left)
-                    gridArea: 'span 5 / span 7',
-                    aspectClass: 'aspect-[7/5]',
-                    titleSize: 'text-4xl md:text-6xl lg:text-7xl',
-                    isFeature: true
-                  },
-                  { // KITCHEN - Vertical strip (top-right)
-                    gridArea: 'span 3 / span 5',
-                    aspectClass: 'aspect-[5/3]',
-                    titleSize: 'text-2xl md:text-3xl lg:text-4xl',
-                    isFeature: false
-                  },
-                  { // BEDROOM - Medium square (middle-right)
-                    gridArea: 'span 3 / span 5',
-                    aspectClass: 'aspect-[5/3]',
-                    titleSize: 'text-2xl md:text-3xl lg:text-4xl',
-                    isFeature: false
-                  },
-                  { // OFFICE - Bottom wide (bottom)
-                    gridArea: 'span 3 / span 7',
-                    aspectClass: 'aspect-[7/3]',
-                    titleSize: 'text-3xl md:text-4xl lg:text-5xl',
-                    isFeature: true
-                  }
-                ];
+                // Card size calculations
+                const isLarge = space.size === 'large';
+                const aspectRatio = isLarge ? 'aspect-[16/10]' : 'aspect-[4/3]'; // Adjusted ratio for large cards
+                const spanClass = isLarge ? 'md:col-span-2' : 'md:col-span-1';
                 
-                const position = collagePositions[index];
-                const rotations = ['rotate-1', '-rotate-1', 'rotate-0', '-rotate-0.5'];
-                const hoverRotations = ['hover:rotate-0', 'hover:rotate-0', 'hover:rotate-1', 'hover:rotate-0'];
+                // Format the index number for display
+                const numberDisplay = String(index + 1).padStart(2, '0');
+                const titleSize = 'text-3xl md:text-4xl lg:text-5xl';
+                
+                // Create subtle rotation variation based on index
+                const rotation = index % 2 === 0 ? 'rotate-1' : '-rotate-1';
+                const hoverRotation = 'hover:rotate-0';
                 
                 return (
                   <div
                     key={space.title}
-                    className={`group relative transform transition-all duration-1000 hover:scale-[1.02] hover:z-10 ${
-                      rotations[index]
-                    } ${
-                      hoverRotations[index]
-                    }`}
+                    className={`group relative transform transition-all duration-1000 hover:scale-[1.02] hover:z-10 ${spanClass}`}
                     style={{
-                      gridArea: position.gridArea,
-                      animationDelay: `${index * 0.15 + 0.2}s`,
+                      animationDelay: `${index * 0.2 + 0.3}s`,
                       opacity: 0,
-                      animation: 'slideInUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+                      animation: 'slideInUp 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards'
                     }}
                   >
-                    <Link to={space.path} className="block relative overflow-hidden shadow-2xl group-hover:shadow-3xl transition-all duration-700 h-full">
-                      {/* Dynamic Image Container */}
-                      <div className={`relative h-full overflow-hidden bg-gray-200 ${
-                        position.isFeature ? 'rounded-3xl' : 'rounded-2xl'
-                      }`}>
-                        {/* Main Image */}
-                        <img
+                    <Link to={space.path} className="block relative overflow-hidden shadow-xl group-hover:shadow-2xl transition-all duration-700 h-full">
+                      {/* Card Container */}
+                      <div className={`relative h-full overflow-hidden bg-gray-200 ${aspectRatio} rounded-2xl`}>
+                        {/* Background Image */}
+                        <img 
                           src={space.image}
                           alt={space.title}
-                          className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110"
+                          className="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-700 group-hover:scale-110"
+                          style={{
+                            objectPosition: space.title === 'KITCHEN' ? 'center 35%' : 
+                                         space.title === 'OFFICE' ? 'center 60%' : 'center'
+                          }}
                         />
                         
                         {/* Dynamic Gradient Overlays */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                        <div className={`absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent group-hover:from-black/50 transition-all duration-500`}></div>
+                        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent group-hover:from-black/50 transition-all duration-500"></div>
                         
-                        {/* Collage-Style Content Overlay */}
-                        <div className={`absolute inset-0 flex flex-col justify-between ${
-                          position.isFeature ? 'p-8 md:p-12 lg:p-16' : 'p-6 md:p-8'
-                        }`}>
-                          {/* Top Section - Enhanced for Collage */}
+                        {/* Content Layout */}
+                        <div className="absolute inset-0 flex flex-col justify-between p-6 md:p-8 z-20">
+                          {/* Top Section */}
                           <div className="flex justify-between items-start">
-                            {/* Category Badge - Always Visible */}
+                            {/* Category Badge */}
                             <div className="transform translate-y-0 opacity-100 transition-all duration-500">
-                              <span className={`inline-block px-3 py-1.5 bg-white/95 backdrop-blur-sm text-gray-900 font-semibold tracking-[0.2em] uppercase rounded-full shadow-lg ${
-                                position.isFeature ? 'text-xs' : 'text-[10px]'
-                              }`}>
+                              <span className="inline-block px-3 py-1.5 bg-white/10 backdrop-blur-sm text-white/90 font-light tracking-[0.2em] uppercase text-sm rounded-full">
                                 {space.title}
                               </span>
                             </div>
                             
                             {/* Number Badge */}
-                            <div className={`bg-white/15 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center text-white font-serif shadow-lg transform group-hover:scale-110 transition-transform duration-300 ${
-                              position.isFeature ? 'w-16 h-16 text-lg' : 'w-12 h-12 text-sm'
-                            }`}>
-                              {String(index + 1).padStart(2, '0')}
+                            <div className="text-white/90 font-light text-sm tracking-widest">
+                              {numberDisplay}
                             </div>
                           </div>
                           
-                          {/* Bottom Section - Collage Typography */}
-                          <div className="transform translate-y-0 opacity-100 transition-all duration-700">
-                            <h3 className={`font-serif font-light text-white mb-3 tracking-tight leading-tight drop-shadow-lg ${
-                              position.titleSize
-                            }`}>
-                              {space.title}
+                          {/* Bottom Section */}
+                          <div>
+                            <h3 className={`font-playfair text-white mb-3 ${titleSize}`}>
+                              {space.headline}
                             </h3>
-                            
-                            {/* Description - Responsive to card size */}
-                            <p className={`text-white/90 font-light leading-relaxed mb-4 drop-shadow-sm ${
-                              position.isFeature ? 'text-lg md:text-xl max-w-md' : 'text-sm md:text-base max-w-xs'
-                            }`}>
-                              {index === 0 && "Sophisticated sanctuaries where life unfolds in comfort and style"}
-                              {index === 1 && "Culinary theaters where gastronomy meets excellence"}
-                              {index === 2 && "Private retreats for rest and renewal"}
-                              {index === 3 && "Inspiring environments that fuel creativity and productivity"}
+                            <p className="text-white/90 text-base md:text-lg mb-6 max-w-md">
+                              {space.description}
                             </p>
-                            
-                            {/* CTA - Enhanced for Collage */}
-                            <div className="flex items-center text-white/90 hover:text-white transition-all duration-300 group/cta">
-                              <span className={`font-light tracking-[0.1em] uppercase mr-2 ${
-                                position.isFeature ? 'text-sm' : 'text-xs'
-                              }`}>Explore</span>
-                              <div className={`border border-white/60 rounded-full flex items-center justify-center transition-all duration-300 group-hover/cta:border-white group-hover/cta:bg-white/10 ${
-                                position.isFeature ? 'w-7 h-7' : 'w-6 h-6'
-                              }`}>
-                                <ArrowRight size={position.isFeature ? 12 : 10} className="transition-transform group-hover/cta:translate-x-0.5" />
+                            <div className="flex items-center text-white group/btn">
+                              <span className="text-sm tracking-[0.2em] uppercase mr-3">Explore</span>
+                              <div className="w-8 h-8 rounded-full border border-white/60 flex items-center justify-center group-hover/btn:bg-white/10 transition-all duration-300">
+                                <ArrowRight size={14} className="transform group-hover/btn:translate-x-0.5 transition-transform duration-300" />
                               </div>
                             </div>
                           </div>
                         </div>
                         
-                        {/* Collage-Style Decorative Elements */}
-                        <div className={`absolute inset-0 border-2 border-white/0 group-hover:border-white/20 transition-all duration-500 ${
-                          position.isFeature ? 'rounded-3xl' : 'rounded-2xl'
-                        }`}></div>
-                        
-                        {/* Magazine-Style Corner Accent */}
-                        <div className={`absolute top-0 right-0 border-r-2 border-t-2 border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
-                          position.isFeature ? 'w-24 h-24 rounded-tr-3xl' : 'w-16 h-16 rounded-tr-2xl'
-                        }`}></div>
-                        
-                        {/* Collage Shadow Depth */}
-                        <div className="absolute -inset-1 bg-gradient-to-br from-black/20 via-transparent to-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
+                        {/* Decorative Elements Container */}
+                        <div className="pointer-events-none">
+                          {/* Border Accent */}
+                          <div className={`absolute inset-0 border-2 border-white/0 group-hover:border-white/20 transition-all duration-500 ${
+                            isLarge ? 'rounded-3xl' : 'rounded-2xl'
+                          }`}></div>
+                          
+                          {/* Corner Accent */}
+                          <div className={`absolute top-0 right-0 border-r-2 border-t-2 border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
+                            isLarge ? 'w-24 h-24 rounded-tr-3xl' : 'w-16 h-16 rounded-tr-2xl'
+                          }`}></div>
+                          
+                          {/* Shadow Effect */}
+                          <div className="absolute -inset-1 bg-gradient-to-br from-black/20 via-transparent to-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
+                          
+                          {/* Premium Shadow */}
+                          <div className={`absolute -bottom-8 left-8 right-8 bg-black/20 blur-2xl opacity-0 group-hover:opacity-70 transition-opacity duration-700 rounded-full ${
+                            isLarge ? 'h-8' : 'h-6'
+                          }`}></div>
+                        </div>
                       </div>
-                      
-                      {/* Enhanced Premium Shadow Effect */}
-                      <div className={`absolute -bottom-8 left-8 right-8 bg-black/20 blur-2xl opacity-0 group-hover:opacity-70 transition-opacity duration-700 rounded-full ${
-                        position.isFeature ? 'h-8' : 'h-6'
-                      }`}></div>
                     </Link>
                   </div>
                 );
@@ -1164,7 +1199,7 @@ const Home: React.FC = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
           style={{
-            backgroundImage: 'url(https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=1600)',
+            backgroundImage: 'url(/kitchen-10.jpg)',
             transform: `translateY(${scrollY * 0.2}px) scale(1.05)`,
             filter: 'brightness(0.3) contrast(1.2)'
           }}
@@ -1276,7 +1311,7 @@ const Home: React.FC = () => {
               {/* Main Image Container */}
               <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl group">
                 <img
-                  src="https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=800"
+                  src="/shelves-design.jpg"
                   alt="Studio philosophy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -1566,7 +1601,7 @@ const Home: React.FC = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
-            backgroundImage: 'url(https://images.pexels.com/photos/1571468/pexels-photo-1571468.jpeg?auto=compress&cs=tinysrgb&w=1600)'
+            backgroundImage: 'url(/beds-overview.jpg)'
           }}
         >
           <div className="absolute inset-0 bg-black/50"></div>
@@ -1732,6 +1767,12 @@ const Home: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Enhanced Consultation Booking Modal */}
+      <EnhancedConsultationBooking
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+      />
 
     </div>
   );

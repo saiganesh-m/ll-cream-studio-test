@@ -1,576 +1,820 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Filter, Grid, List, Heart, Eye, ArrowRight, Search, Sparkles, Star, Clock, Award } from 'lucide-react';
+import { ArrowRight, Star, MapPin, Eye, Heart, Bookmark, Share2, ArrowDown } from 'lucide-react';
+import SmartFilter, { FilterOptions } from '../components/SmartFilter';
+import { LoadingScreen, GallerySkeleton } from '../components/LoadingComponents';
+import { PageTransition } from '../components/UIEnhancements';
+import EnhancedConsultationBooking from '../components/EnhancedConsultationBooking';
+
+// Comprehensive gallery data with enhanced information
+const galleryImages = [
+  {
+    id: '1',
+    src: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Serene Living Sanctuary',
+    title: 'Serene Living Sanctuary',
+    description: 'Clean lines meet comfort in this contemporary Manhattan penthouse space featuring custom millwork and curated art pieces',
+    category: 'Living Room',
+    year: '2024',
+    location: 'Manhattan, NY',
+    style: 'Contemporary',
+    featured: true,
+    views: 2847,
+    likes: 156
+  },
+  {
+    id: '2',
+    src: 'https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Culinary Artistry Kitchen',
+    title: 'Culinary Artistry Kitchen',
+    description: 'Function and beauty in perfect harmony in this Brooklyn townhouse with professional-grade appliances and marble countertops',
+    category: 'Kitchen',
+    year: '2024',
+    location: 'Brooklyn, NY',
+    style: 'Modern',
+    featured: false,
+    views: 1923,
+    likes: 89
+  },
+  {
+    id: '3',
+    src: 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Wabi-Sabi Bedroom Retreat',
+    title: 'Wabi-Sabi Bedroom Retreat',
+    description: 'Embracing imperfection and natural beauty in this SoHo loft with organic textures and calming earth tones',
+    category: 'Bedroom',
+    year: '2024',
+    location: 'SoHo, NY',
+    style: 'Minimalist',
+    featured: true,
+    views: 3156,
+    likes: 203
+  },
+  {
+    id: '4',
+    src: 'https://images.pexels.com/photos/667838/pexels-photo-667838.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Executive Productivity Suite',
+    title: 'Executive Productivity Suite',
+    description: 'Productivity meets sophisticated style in this Midtown office with custom built-ins and premium materials',
+    category: 'Office',
+    year: '2023',
+    location: 'Midtown, NY',
+    style: 'Luxury',
+    featured: false,
+    views: 1456,
+    likes: 67
+  },
+  {
+    id: '5',
+    src: 'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Spa-Inspired Bathroom',
+    title: 'Spa-Inspired Bathroom',
+    description: 'Transform daily routines into rituals in this Upper East Side space with natural stone and ambient lighting',
+    category: 'Bathroom',
+    year: '2023',
+    location: 'Upper East Side, NY',
+    style: 'Luxury',
+    featured: false,
+    views: 2234,
+    likes: 134
+  },
+  {
+    id: '6',
+    src: 'https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Nordic Living Essence',
+    title: 'Nordic Living Essence',
+    description: 'Nordic simplicity with warm textures in this West Village apartment featuring sustainable materials',
+    category: 'Living Room',
+    year: '2023',
+    location: 'West Village, NY',
+    style: 'Scandinavian',
+    featured: false,
+    views: 1789,
+    likes: 98
+  },
+  {
+    id: '7',
+    src: 'https://images.pexels.com/photos/2062426/pexels-photo-2062426.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Modern Dining Experience',
+    title: 'Modern Dining Experience',
+    description: 'Elegant dining space designed for memorable gatherings with statement lighting and custom furniture',
+    category: 'Dining Room',
+    year: '2024',
+    location: 'Chelsea, NY',
+    style: 'Contemporary',
+    featured: false,
+    views: 1567,
+    likes: 76
+  },
+  {
+    id: '8',
+    src: 'https://images.pexels.com/photos/1571453/pexels-photo-1571453.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Luxury Master Suite',
+    title: 'Luxury Master Suite',
+    description: 'Opulent bedroom design with rich textures, custom headboard, and sophisticated color palette',
+    category: 'Bedroom',
+    year: '2023',
+    location: 'Tribeca, NY',
+    style: 'Luxury',
+    featured: true,
+    views: 2678,
+    likes: 187
+  },
+  {
+    id: '9',
+    src: 'https://images.pexels.com/photos/2724749/pexels-photo-2724749.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Contemporary Kitchen Island',
+    title: 'Contemporary Kitchen Island',
+    description: 'Sleek kitchen design with waterfall island, premium appliances, and integrated storage solutions',
+    category: 'Kitchen',
+    year: '2024',
+    location: 'Williamsburg, NY',
+    style: 'Contemporary',
+    featured: false,
+    views: 2145,
+    likes: 112
+  },
+  {
+    id: '10',
+    src: 'https://images.pexels.com/photos/1643383/pexels-photo-1643383.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Industrial Chic Loft',
+    title: 'Industrial Chic Loft',
+    description: 'Raw materials meet refined aesthetics in this converted warehouse space with exposed brick and steel',
+    category: 'Living Room',
+    year: '2024',
+    location: 'DUMBO, NY',
+    style: 'Industrial',
+    featured: false,
+    views: 1834,
+    likes: 94
+  },
+  {
+    id: '11',
+    src: 'https://images.pexels.com/photos/2029667/pexels-photo-2029667.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Zen Garden Bathroom',
+    title: 'Zen Garden Bathroom',
+    description: 'Tranquil bathroom design inspired by Japanese aesthetics with natural materials and minimalist fixtures',
+    category: 'Bathroom',
+    year: '2024',
+    location: 'Greenwich Village, NY',
+    style: 'Minimalist',
+    featured: false,
+    views: 1923,
+    likes: 145
+  },
+  {
+    id: '12',
+    src: 'https://images.pexels.com/photos/1571468/pexels-photo-1571468.jpeg?auto=compress&cs=tinysrgb&w=1400',
+    alt: 'Parisian Elegance Suite',
+    title: 'Parisian Elegance Suite',
+    description: 'Classic French design elements reimagined for modern living with ornate details and luxurious fabrics',
+    category: 'Bedroom',
+    year: '2023',
+    location: 'Upper West Side, NY',
+    style: 'Classic',
+    featured: true,
+    views: 3456,
+    likes: 234
+  }
+];
+
+const availableRoomTypes = ['Living Room', 'Kitchen', 'Bedroom', 'Office', 'Bathroom', 'Dining Room'];
+const availableStyles = ['Minimalist', 'Modern', 'Scandinavian', 'Rustic', 'Luxury', 'Contemporary'];
 
 const Designs: React.FC = () => {
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'masonry'>('masonry');
-  const [sortBy, setSortBy] = useState('newest');
-  const [favorites, setFavorites] = useState<number[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const heroRef = useRef<HTMLDivElement>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [filteredImages, setFilteredImages] = useState<any[]>([]);
+  const [scrollY, setScrollY] = useState(0);
 
+  // Simulate loading
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        setMousePosition({
-          x: (e.clientX - rect.left) / rect.width,
-          y: (e.clientY - rect.top) / rect.height,
-        });
-      }
-    };
-
-    const heroElement = heroRef.current;
-    if (heroElement) {
-      heroElement.addEventListener('mousemove', handleMouseMove);
-      return () => heroElement.removeEventListener('mousemove', handleMouseMove);
-    }
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+      setFilteredImages(galleryImages);
+    }, 1500);
+    return () => clearTimeout(timer);
   }, []);
 
-  const filters = [
-    { id: 'all', name: 'ALL SPACES', count: 24 },
-    { id: 'living', name: 'LIVING', count: 8 },
-    { id: 'kitchen', name: 'KITCHEN', count: 6 },
-    { id: 'bedroom', name: 'BEDROOM', count: 5 },
-    { id: 'office', name: 'OFFICE', count: 3 },
-    { id: 'bathroom', name: 'BATHROOM', count: 2 }
-  ];
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-  const styleFilters = [
-    { id: 'minimalist', name: 'Minimalist' },
-    { id: 'modern', name: 'Modern' },
-    { id: 'scandinavian', name: 'Scandinavian' },
-    { id: 'rustic', name: 'Rustic' },
-    { id: 'luxury', name: 'Luxury' }
-  ];
+  const handleFilterChange = (newFilters: FilterOptions) => {
+    // Apply filtering logic to galleryImages
+    let filtered = galleryImages;
 
-  const designs = [
-    {
-      id: 1,
-      title: 'Serene Living Sanctuary',
-      category: 'living',
-      style: 'minimalist',
-      year: '2024',
-      location: 'Manhattan Penthouse',
-      image: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Clean lines meet comfort in this contemporary space',
-      featured: true,
-      height: 'tall'
-    },
-    {
-      id: 2,
-      title: 'Culinary Artistry Kitchen',
-      category: 'kitchen',
-      style: 'modern',
-      year: '2024',
-      location: 'Brooklyn Townhouse',
-      image: 'https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Function and beauty in perfect harmony',
-      featured: false,
-      height: 'medium'
-    },
-    {
-      id: 3,
-      title: 'Wabi-Sabi Bedroom Retreat',
-      category: 'bedroom',
-      style: 'minimalist',
-      year: '2024',
-      location: 'SoHo Loft',
-      image: 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Embracing imperfection and natural beauty',
-      featured: true,
-      height: 'tall'
-    },
-    {
-      id: 4,
-      title: 'Executive Productivity Suite',
-      category: 'office',
-      style: 'luxury',
-      year: '2023',
-      location: 'Midtown Office',
-      image: 'https://images.pexels.com/photos/667838/pexels-photo-667838.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Productivity meets sophisticated style',
-      featured: false,
-      height: 'medium'
-    },
-    {
-      id: 5,
-      title: 'Spa-Inspired Bathroom',
-      category: 'bathroom',
-      style: 'luxury',
-      year: '2023',
-      location: 'Upper East Side',
-      image: 'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Transform daily routines into rituals',
-      featured: false,
-      height: 'short'
-    },
-    {
-      id: 6,
-      title: 'Nordic Living Essence',
-      category: 'living',
-      style: 'scandinavian',
-      year: '2023',
-      location: 'West Village Apartment',
-      image: 'https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Nordic simplicity with warm textures',
-      featured: false,
-      height: 'medium'
-    },
-    {
-      id: 7,
-      title: 'Industrial Chic Kitchen',
-      category: 'kitchen',
-      style: 'modern',
-      year: '2023',
-      location: 'Tribeca Loft',
-      image: 'https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'Raw materials meet refined design',
-      featured: false,
-      height: 'tall'
-    },
-    {
-      id: 8,
-      title: 'Tranquil Master Suite',
-      category: 'bedroom',
-      style: 'minimalist',
-      year: '2023',
-      location: 'Chelsea Residence',
-      image: 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg?auto=compress&cs=tinysrgb&w=800',
-      description: 'A sanctuary for rest and reflection',
-      featured: false,
-      height: 'medium'
+    // Filter by room type
+    if (newFilters.roomType.length > 0) {
+      filtered = filtered.filter(img =>
+        newFilters.roomType.includes(img.category)
+      );
     }
-  ];
 
-  const filteredDesigns = designs.filter(design => {
-    const matchesCategory = activeFilter === 'all' || design.category === activeFilter;
-    const matchesSearch = searchQuery === '' || 
-      design.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      design.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      design.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      design.style.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  const sortedDesigns = [...filteredDesigns].sort((a, b) => {
-    switch (sortBy) {
-      case 'newest':
-        return parseInt(b.year) - parseInt(a.year);
-      case 'alphabetical':
-        return a.title.localeCompare(b.title);
-      case 'featured':
-        return b.featured ? 1 : -1;
-      default:
-        return 0;
+    // Filter by search query
+    if (newFilters.searchQuery) {
+      const query = newFilters.searchQuery.toLowerCase();
+      filtered = filtered.filter(img =>
+        img.title.toLowerCase().includes(query) ||
+        img.description.toLowerCase().includes(query) ||
+        img.category.toLowerCase().includes(query)
+      );
     }
-  });
 
-  const toggleFavorite = (id: number) => {
-    setFavorites(prev => 
-      prev.includes(id) 
-        ? prev.filter(fav => fav !== id)
-        : [...prev, id]
-    );
+    setFilteredImages(filtered);
   };
 
-  const featuredDesign = designs.find(d => d.featured && d.id === 1);
-
   return (
-    <div className="min-h-screen pt-24">
-      {/* Hero Header */}
-      <section 
-        ref={heroRef}
-        className="relative py-32 px-6 bg-gradient-to-br from-cream-50 via-white to-cream-100 overflow-hidden"
-      >
-        {/* Animated Background Elements */}
-        <div className="absolute inset-0">
-          {/* Floating Orbs */}
-          <div 
-            className="absolute w-96 h-96 bg-gradient-to-br from-cream-200/30 to-orange-100/20 rounded-full blur-3xl animate-pulse"
+    <PageTransition>
+      <div className="min-h-screen bg-white">
+        <LoadingScreen isLoading={isLoading} />
+
+
+
+        {/* Elegant Hero Section - Matching Homepage Style */}
+        <section className="relative h-screen flex items-center justify-center overflow-hidden">
+          {/* Sophisticated Background with Parallax */}
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
             style={{
-              left: `${20 + mousePosition.x * 10}%`,
-              top: `${10 + mousePosition.y * 5}%`,
-              transform: `translate(-50%, -50%) scale(${0.8 + mousePosition.x * 0.4})`,
-              animationDuration: '4s'
+              backgroundImage: 'url(https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1600)',
+              transform: `translateY(${scrollY * 0.5}px) scale(1.1)`,
+              filter: 'brightness(0.4) contrast(1.1)'
             }}
-          />
-          <div 
-            className="absolute w-64 h-64 bg-gradient-to-br from-orange-100/20 to-cream-200/30 rounded-full blur-2xl animate-bounce"
-            style={{
-              right: `${15 + mousePosition.y * 8}%`,
-              bottom: `${20 + mousePosition.x * 6}%`,
-              transform: `translate(50%, 50%) scale(${1 + mousePosition.y * 0.3})`,
-              animationDuration: '6s',
-              animationDelay: '1s'
-            }}
-          />
-          
-          {/* Grid Pattern */}
-          <div className="absolute inset-0 opacity-[0.02]">
-            <div className="absolute inset-0" style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-            }} />
+          >
+            {/* Multi-layer gradient overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30"></div>
           </div>
-          
-          {/* Geometric Accents */}
-          <div className="absolute top-16 left-12 opacity-10">
-            <Sparkles size={24} className="text-orange-300 animate-spin" style={{animationDuration: '12s'}} />
-          </div>
-          <div className="absolute top-32 right-24 opacity-15">
-            <Star size={16} className="text-cream-600 animate-pulse" style={{animationDuration: '3s'}} />
-          </div>
-          <div className="absolute bottom-24 left-32 opacity-10">
-            <Award size={20} className="text-orange-400 animate-bounce" style={{animationDuration: '4s'}} />
-          </div>
-        </div>
-        
-        <div className="relative max-w-7xl mx-auto">
-          {/* Header Content */}
-          <div className="text-center mb-16">
-            <div className="mb-6">
-              <span className="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm border border-cream-200 rounded-full text-sm tracking-[0.15em] text-gray-600 font-medium animate-fade-in">
-                <Sparkles size={16} className="mr-2 text-orange-400" />
-                CURATED COLLECTION
-              </span>
-            </div>
-            
-            <h1 className="font-serif text-6xl md:text-8xl lg:text-9xl font-light mb-8 tracking-tighter animate-fade-in">
-              <span className="block text-gray-900">Design</span>
-              <span className="block text-gray-600 italic">Collection</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto font-light leading-relaxed mb-12 animate-slide-up">
-              Discover spaces that tell stories. Each design is crafted to inspire,
-              <br className="hidden md:block" />
-              nurture, and transform the way you live.
-            </p>
-            
-            {/* Search Bar */}
-            <div className="max-w-2xl mx-auto mb-16 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-                  <Search size={20} className="text-gray-400" />
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by style, location, or room type..."
-                  className="w-full pl-14 pr-6 py-5 text-lg border border-gray-200 rounded-2xl bg-white/90 backdrop-blur-sm focus:border-black focus:outline-none focus:ring-0 transition-all duration-300 shadow-lg hover:shadow-xl"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute inset-y-0 right-0 pr-6 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-          
-          {/* Enhanced Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-slide-up" style={{ animationDelay: '0.4s' }}>
-            <div className="text-center group">
-              <div className="mb-3">
-                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Star size={24} className="text-orange-400" />
-                </div>
-              </div>
-              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">120+</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Projects</div>
-            </div>
-            
-            <div className="text-center group">
-              <div className="mb-3">
-                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Grid size={24} className="text-orange-400" />
-                </div>
-              </div>
-              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">15</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Room Types</div>
-            </div>
-            
-            <div className="text-center group">
-              <div className="mb-3">
-                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Award size={24} className="text-orange-400" />
-                </div>
-              </div>
-              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">4</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Awards</div>
-            </div>
-            
-            <div className="text-center group">
-              <div className="mb-3">
-                <div className="w-16 h-16 mx-auto bg-white/80 backdrop-blur-sm rounded-2xl border border-cream-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Clock size={24} className="text-orange-400" />
-                </div>
-              </div>
-              <div className="text-3xl md:text-4xl font-serif font-light text-gray-900 mb-1">2024</div>
-              <div className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">Latest</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Filter & Sort Panel */}
-      <section className="sticky top-20 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200 py-6 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            {/* Main Filters */}
-            <div className="flex flex-wrap gap-3">
-              {filters.map((filter) => (
-                <button
-                  key={filter.id}
-                  onClick={() => setActiveFilter(filter.id)}
-                  className={`px-6 py-2 text-sm tracking-[0.1em] font-medium transition-all duration-300 border ${
-                    activeFilter === filter.id
-                      ? 'bg-black text-white border-black'
-                      : 'bg-transparent text-gray-600 border-gray-300 hover:border-black hover:text-black'
-                  }`}
-                >
-                  {filter.name}
-                  <span className="ml-2 text-xs opacity-70">({filter.count})</span>
-                </button>
-              ))}
-            </div>
-
-            {/* View Controls & Sort */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setViewMode('masonry')}
-                  className={`p-2 transition-colors ${
-                    viewMode === 'masonry' ? 'text-black' : 'text-gray-400 hover:text-black'
-                  }`}
-                >
-                  <Grid size={18} />
-                </button>
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-2 transition-colors ${
-                    viewMode === 'grid' ? 'text-black' : 'text-gray-400 hover:text-black'
-                  }`}
-                >
-                  <List size={18} />
-                </button>
-              </div>
-              
-              <div className="w-px h-6 bg-gray-300"></div>
-              
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="text-sm border border-gray-300 px-3 py-2 focus:border-black focus:outline-none bg-white"
-              >
-                <option value="newest">Newest First</option>
-                <option value="alphabetical">A–Z</option>
-                <option value="featured">Featured</option>
-              </select>
-            </div>
+          {/* Floating Geometric Elements - Matching Homepage */}
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(20)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute bg-white/10 rounded-full animate-pulse"
+                style={{
+                  width: `${Math.random() * 4 + 2}px`,
+                  height: `${Math.random() * 4 + 2}px`,
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  animationDelay: `${Math.random() * 5}s`,
+                  animationDuration: `${3 + Math.random() * 4}s`
+                }}
+              />
+            ))}
           </div>
-        </div>
-      </section>
 
-      {/* Featured Design Spotlight */}
-      {featuredDesign && (
-        <section className="py-20 px-6 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <div className="relative overflow-hidden bg-cream-100 aspect-[4/3] animate-zoom-in">
-                <img
-                  src={featuredDesign.image}
-                  alt={featuredDesign.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-6 left-6">
-                  <span className="bg-black text-white px-4 py-1 text-xs tracking-[0.2em] font-medium">
-                    FEATURED
-                  </span>
+          {/* Main Hero Content */}
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="text-center text-white">
+              {/* Brand mark */}
+              <div className="overflow-hidden mb-8">
+                <div className="flex items-center justify-center space-x-4 transform animate-slide-up" style={{ animationDelay: '0.1s' }}>
+                  <div className="w-12 h-px bg-white/60" />
+                  <span className="text-white/80 text-sm tracking-[0.3em] font-light uppercase">Design Portfolio</span>
+                  <div className="w-12 h-px bg-white/60" />
                 </div>
               </div>
-              
-              <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <div className="mb-4">
-                  <span className="text-sm tracking-[0.15em] text-gray-500 uppercase">
-                    Design Spotlight
-                  </span>
-                </div>
-                <h2 className="font-serif text-3xl md:text-4xl font-medium mb-6 leading-tight">
-                  {featuredDesign.title}
-                </h2>
-                <p className="text-lg leading-relaxed text-gray-700 mb-6">
-                  This contemporary living space embodies our philosophy of creating environments that nurture both body and soul. Every element has been carefully curated to support daily rituals while maintaining an atmosphere of serene sophistication.
+
+              {/* Main Title - Matching Homepage Typography */}
+              <div className="mb-8">
+                <h1 className="font-serif font-medium leading-[0.85] transform animate-slide-up">
+                  <div className="mb-2">
+                    <span className="block text-4xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight" style={{ animationDelay: '0.2s' }}>OUR</span>
+                  </div>
+                  <div className="mb-2">
+                    <span className="block text-4xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight" style={{ animationDelay: '0.3s' }}>PORTFOLIO</span>
+                  </div>
+                </h1>
+              </div>
+
+              {/* Description */}
+              <div className="overflow-hidden mb-12">
+                <p className="text-lg md:text-xl lg:text-2xl text-white/90 font-light leading-relaxed max-w-3xl mx-auto transform animate-slide-up" style={{ animationDelay: '0.4s' }}>
+                  Discover our collection of thoughtfully designed spaces that blend
+                  <br className="hidden md:block" />
+                  timeless elegance with contemporary functionality.
                 </p>
-                <div className="flex items-center gap-6 text-sm text-gray-600 mb-8">
-                  <span>{featuredDesign.location}</span>
-                  <span>•</span>
-                  <span>{featuredDesign.year}</span>
-                  <span>•</span>
-                  <span className="capitalize">{featuredDesign.style}</span>
+              </div>
+
+              {/* Scroll Indicator */}
+              <div className="transform animate-slide-up" style={{ animationDelay: '0.5s' }}>
+                <div className="flex flex-col items-center space-y-4">
+                  <span className="text-white/60 text-sm tracking-[0.2em] uppercase">Explore Designs</span>
+                  <ArrowDown size={20} className="text-white/60 animate-bounce" />
                 </div>
-                <Link
-                  to={`/room/${featuredDesign.id}`}
-                  className="inline-flex items-center px-8 py-3 border border-black text-black hover:bg-black hover:text-white transition-all duration-300 tracking-[0.15em] text-sm font-medium group"
-                >
-                  EXPLORE THIS SPACE
-                  <ArrowRight size={16} className="ml-3 transition-transform group-hover:translate-x-1" />
-                </Link>
               </div>
             </div>
           </div>
         </section>
-      )}
 
-      {/* Main Gallery */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          {viewMode === 'masonry' ? (
-            /* Masonry Layout */
-            <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
-              {sortedDesigns.map((design, index) => (
-                <div
-                  key={design.id}
-                  className="break-inside-avoid animate-zoom-in"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <Link
-                    to={`/room/${design.id}`}
-                    className="group block relative overflow-hidden bg-cream-100 mb-8"
-                  >
-                    <div className={`relative ${
-                      design.height === 'tall' ? 'aspect-[3/4]' : 
-                      design.height === 'short' ? 'aspect-[4/3]' : 'aspect-[3/3.5]'
-                    }`}>
-                      <img
-                        src={design.image}
-                        alt={design.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      
-                      {/* Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-                      
-                      {/* Content */}
-                      <div className="absolute bottom-0 left-0 right-0 p-6 transform translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                        <div className="text-white">
-                          <h3 className="font-serif text-xl font-medium mb-2 leading-tight">
-                            {design.title}
-                          </h3>
-                          <p className="text-sm opacity-90 mb-3">
-                            {design.description}
-                          </p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-xs opacity-80">
-                              <span>{design.location}</span>
-                              <span>•</span>
-                              <span>{design.year}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  toggleFavorite(design.id);
-                                }}
-                                className="p-2 hover:bg-white/20 rounded-full transition-colors"
-                              >
-                                <Heart 
-                                  size={16} 
-                                  className={favorites.includes(design.id) ? 'fill-white' : ''} 
-                                />
-                              </button>
-                              <Eye size={16} />
-                            </div>
-                          </div>
+        {/* Filter Section */}
+        <section className="py-20 px-6 bg-cream-50 border-y border-cream-200">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-serif font-medium mb-4">Find Your Style</h2>
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto font-light">
+                Use our filters to discover designs that resonate with your vision
+              </p>
+            </div>
+
+            <SmartFilter
+              onFilterChange={handleFilterChange}
+              availableRoomTypes={availableRoomTypes}
+              availableStyles={availableStyles}
+            />
+          </div>
+        </section>
+
+        {/* Revolutionary Floating Gallery */}
+        <section className="py-20 bg-white relative overflow-hidden">
+          {/* Subtle Background Pattern */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute inset-0" style={{
+              backgroundImage: `radial-gradient(circle at 25% 25%, #000 2px, transparent 2px),
+                               radial-gradient(circle at 75% 75%, #000 2px, transparent 2px)`,
+              backgroundSize: '50px 50px'
+            }}></div>
+          </div>
+
+          <div className="relative max-w-7xl mx-auto px-6">
+            {/* Results Header with Animated Counter */}
+            <div className="flex items-center justify-between mb-16">
+              <div>
+                <h3 className="text-2xl md:text-3xl font-serif font-medium mb-2">Featured Work</h3>
+                <div className="flex items-center space-x-4">
+                  <p className="text-gray-600">Showcasing</p>
+                  <div className="px-4 py-2 bg-gradient-to-r from-gray-900 to-black text-white rounded-full text-sm font-medium shadow-lg">
+                    {filteredImages.length}
+                  </div>
+                  <p className="text-gray-600">exceptional designs</p>
+                </div>
+              </div>
+            </div>
+
+            {isLoading ? (
+              <GallerySkeleton count={12} columns={3} />
+            ) : (
+              <>
+                <style>{`
+                  /* Floating Cards Grid */
+                  .floating-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+                    gap: 2.5rem;
+                    padding: 2rem 0;
+                  }
+                  
+                  @media (max-width: 768px) {
+                    .floating-grid {
+                      grid-template-columns: 1fr;
+                      gap: 2rem;
+                      padding: 1rem 0;
+                    }
+                  }
+                  
+                  .floating-card {
+                    position: relative;
+                    height: 450px;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    cursor: pointer;
+                    background: #fff;
+                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+                    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+                    transform-style: preserve-3d;
+                  }
+                  
+                  .floating-card:hover {
+                    transform: translateY(-16px) scale(1.02);
+                    box-shadow: 
+                      0 32px 64px rgba(0, 0, 0, 0.25),
+                      0 0 0 1px rgba(0, 0, 0, 0.05);
+                  }
+                  
+                  .card-image-container {
+                    position: relative;
+                    height: 75%;
+                    overflow: hidden;
+                  }
+                  
+                  .floating-card-image {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+                  }
+                  
+                  .floating-card:hover .floating-card-image {
+                    transform: scale(1.08);
+                    filter: brightness(0.85) contrast(1.15);
+                  }
+                  
+                  .card-info {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    height: 25%;
+                    background: rgba(255, 255, 255, 0.98);
+                    backdrop-filter: blur(20px);
+                    padding: 1.25rem;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    transition: all 0.5s ease;
+                  }
+                  
+                  .floating-card:hover .card-info {
+                    background: rgba(0, 0, 0, 0.92);
+                    color: white;
+                  }
+                  
+                  .category-badge {
+                    position: absolute;
+                    top: 1.5rem;
+                    left: 1.5rem;
+                    padding: 0.5rem 1rem;
+                    background: rgba(255, 255, 255, 0.95);
+                    backdrop-filter: blur(10px);
+                    border-radius: 50px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: #1f2937;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    transform: translateY(-10px);
+                    opacity: 0;
+                    animation: badgeSlideIn 0.8s ease-out forwards;
+                  }
+                  
+                  @keyframes badgeSlideIn {
+                    to {
+                      transform: translateY(0);
+                      opacity: 1;
+                    }
+                  }
+                  
+                  .floating-card:hover .category-badge {
+                    background: rgba(0, 0, 0, 0.8);
+                    color: white;
+                  }
+                  
+                  .action-buttons {
+                    position: absolute;
+                    top: 1.5rem;
+                    right: 1.5rem;
+                    display: flex;
+                    gap: 0.75rem;
+                    opacity: 0;
+                    transform: translateY(-20px);
+                    transition: all 0.6s ease-out 0.2s;
+                  }
+                  
+                  .floating-card:hover .action-buttons {
+                    opacity: 1;
+                    transform: translateY(0);
+                  }
+                  
+                  .action-btn {
+                    width: 44px;
+                    height: 44px;
+                    background: rgba(255, 255, 255, 0.9);
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #1f2937;
+                    transition: all 0.3s ease;
+                    cursor: pointer;
+                  }
+                  
+                  .floating-card:hover .action-btn {
+                    background: rgba(0, 0, 0, 0.8);
+                    color: white;
+                  }
+                  
+                  .action-btn:hover {
+                    transform: scale(1.15) rotate(12deg);
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+                  }
+                  
+                  .featured-indicator {
+                    position: absolute;
+                    top: 1.5rem;
+                    right: 1.5rem;
+                    width: 16px;
+                    height: 16px;
+                    background: linear-gradient(45deg, #f59e0b, #f97316);
+                    border-radius: 50%;
+                    box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+                    animation: featuredPulse 2s infinite;
+                  }
+                  
+                  @keyframes featuredPulse {
+                    0%, 100% { 
+                      opacity: 1; 
+                      transform: scale(1);
+                      box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+                    }
+                    50% { 
+                      opacity: 0.8; 
+                      transform: scale(1.3);
+                      box-shadow: 0 0 30px rgba(245, 158, 11, 0.8);
+                    }
+                  }
+                  
+                  .card-title {
+                    font-size: 1.125rem;
+                    font-weight: 600;
+                    margin-bottom: 0.25rem;
+                    transition: all 0.3s ease;
+                    line-height: 1.3;
+                  }
+                  
+                  .floating-card:hover .card-title {
+                    color: white;
+                  }
+                  
+                  .card-location {
+                    font-size: 0.8rem;
+                    opacity: 0.6;
+                    margin-bottom: 0.5rem;
+                    transition: all 0.3s ease;
+                  }
+                  
+                  .floating-card:hover .card-location {
+                    color: rgba(255, 255, 255, 0.7);
+                  }
+                  
+                  .card-stats {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    font-size: 0.75rem;
+                    opacity: 0.6;
+                    transition: all 0.3s ease;
+                  }
+                  
+                  .floating-card:hover .card-stats {
+                    color: rgba(255, 255, 255, 0.7);
+                  }
+                  
+                  .view-button {
+                    position: absolute;
+                    bottom: 1rem;
+                    right: 1rem;
+                    width: 40px;
+                    height: 40px;
+                    background: rgba(0, 0, 0, 0.8);
+                    color: white;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-decoration: none;
+                    opacity: 0;
+                    transform: scale(0.8);
+                    transition: all 0.4s ease-out 0.2s;
+                  }
+                  
+                  .floating-card:hover .view-button {
+                    opacity: 1;
+                    transform: scale(1);
+                    background: white;
+                    color: #1f2937;
+                  }
+                  
+                  .view-button:hover {
+                    transform: scale(1.1);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                  }
+                  
+                  /* Card Reveal Animation */
+                  .floating-card {
+                    opacity: 0;
+                    transform: translateY(60px) scale(0.9);
+                    animation: cardFloatIn 1s ease-out forwards;
+                  }
+                  
+                  @keyframes cardFloatIn {
+                    to {
+                      opacity: 1;
+                      transform: translateY(0) scale(1);
+                    }
+                  }
+                `}</style>
+
+                {/* Floating Cards Grid */}
+                <div className="floating-grid">
+                  {filteredImages.map((project, index) => (
+                    <div
+                      key={project.id}
+                      className="floating-card"
+                      style={{
+                        animationDelay: `${index * 0.1}s`
+                      }}
+                    >
+                      {/* Image Container */}
+                      <div className="card-image-container">
+                        <img
+                          src={project.src}
+                          alt={project.alt}
+                          className="floating-card-image"
+                        />
+
+                        {/* Category Badge */}
+                        <div
+                          className="category-badge"
+                          style={{ animationDelay: `${index * 0.1 + 0.3}s` }}
+                        >
+                          {project.category}
+                        </div>
+
+                        {/* Featured Indicator */}
+                        {project.featured && (
+                          <div className="featured-indicator"></div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="action-buttons">
+                          <button className="action-btn">
+                            <Bookmark size={18} />
+                          </button>
+                          <button className="action-btn">
+                            <Share2 size={18} />
+                          </button>
                         </div>
                       </div>
 
-                      {/* Category Badge */}
-                      <div className="absolute top-4 left-4">
-                        <span className="bg-white/90 backdrop-blur-sm text-black px-3 py-1 text-xs tracking-[0.1em] font-medium uppercase">
-                          {design.category}
-                        </span>
+                      {/* Card Info */}
+                      <div className="card-info">
+                        <div>
+                          <h3 className="card-title font-serif">
+                            {project.title}
+                          </h3>
+                          <p className="card-location flex items-center">
+                            <MapPin size={12} className="mr-1" />
+                            {project.location} • {project.year}
+                          </p>
+                        </div>
+
+                        <div className="card-stats">
+                          <span className="flex items-center">
+                            <Eye size={12} className="mr-1" />
+                            {project.views?.toLocaleString()}
+                          </span>
+                          <span className="flex items-center">
+                            <Heart size={12} className="mr-1" />
+                            {project.likes}
+                          </span>
+                        </div>
+
+                        {/* View Button */}
+                        <Link
+                          to={`/room/${project.id}`}
+                          className="view-button"
+                        >
+                          <ArrowRight size={16} />
+                        </Link>
                       </div>
                     </div>
-                  </Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Immersive Featured Showcase */}
+        <section className="py-32 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white relative overflow-hidden">
+          {/* Animated Background Particles */}
+          <div className="absolute inset-0">
+            {[...Array(50)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute bg-white/5 rounded-full animate-pulse"
+                style={{
+                  width: `${Math.random() * 6 + 2}px`,
+                  height: `${Math.random() * 6 + 2}px`,
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  animationDelay: `${Math.random() * 5}s`,
+                  animationDuration: `${3 + Math.random() * 4}s`
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="relative max-w-7xl mx-auto px-6">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-6xl font-serif font-bold mb-6">
+                Award-Winning
+                <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+                  Masterpieces
+                </span>
+              </h2>
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+                Discover our most celebrated projects that have redefined luxury living
+              </p>
+            </div>
+
+            {/* Featured Projects Carousel */}
+            <div className="grid md:grid-cols-3 gap-8">
+              {filteredImages.filter(p => p.featured).slice(0, 3).map((project, index) => (
+                <div
+                  key={project.id}
+                  className="group relative bg-white/5 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-500 transform hover:scale-105"
+                  style={{
+                    animationDelay: `${index * 0.2}s`
+                  }}
+                >
+                  <div className="aspect-[4/5] overflow-hidden">
+                    <img
+                      src={project.src}
+                      alt={project.alt}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                  </div>
+
+                  <div className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="px-3 py-1 bg-yellow-400/20 text-yellow-400 text-xs font-semibold rounded-full">
+                        FEATURED
+                      </span>
+                      <div className="flex items-center space-x-1 text-yellow-400">
+                        <Star size={16} className="fill-current" />
+                        <Star size={16} className="fill-current" />
+                        <Star size={16} className="fill-current" />
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl font-serif font-bold mb-2">{project.title}</h3>
+                    <p className="text-gray-400 text-sm mb-4 line-clamp-2">{project.description}</p>
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-gray-500">{project.location}</span>
+                      <Link
+                        to={`/room/${project.id}`}
+                        className="text-white hover:text-yellow-400 transition-colors"
+                      >
+                        <ArrowRight size={20} />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
-          ) : (
-            /* Grid Layout */
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {sortedDesigns.map((design, index) => (
-                <Link
-                  key={design.id}
-                  to={`/room/${design.id}`}
-                  className="group animate-zoom-in"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <div className="relative overflow-hidden bg-cream-100 aspect-[4/5] mb-4">
-                    <img
-                      src={design.image}
-                      alt={design.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300" />
-                    <div className="absolute bottom-4 left-4 right-4 transform translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                      <div className="bg-white/90 backdrop-blur-sm p-4">
-                        <h3 className="font-serif text-lg font-medium mb-1">
-                          {design.title}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {design.description}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Load More */}
-      <section className="pb-20 px-6">
-        <div className="max-w-7xl mx-auto text-center">
-          <button className="px-12 py-4 border border-gray-300 text-gray-600 hover:border-black hover:text-black transition-all duration-300 tracking-[0.15em] text-sm font-medium">
-            LOAD MORE DESIGNS
-          </button>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-black text-white">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="font-serif text-3xl md:text-4xl font-medium mb-6">
-            Looking for Something Specific?
-          </h2>
-          <p className="text-lg mb-8 text-gray-300 font-light">
-            Every space we create is unique. Let's discuss how we can bring your vision to life.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/contact"
-              className="inline-flex items-center px-8 py-3 bg-white text-black hover:bg-gray-100 transition-all duration-300 tracking-[0.15em] text-sm font-medium"
-            >
-              START YOUR PROJECT
-            </Link>
-            <Link
-              to="/studio"
-              className="inline-flex items-center px-8 py-3 border border-white text-white hover:bg-white hover:text-black transition-all duration-300 tracking-[0.15em] text-sm font-medium"
-            >
-              VISIT OUR STUDIO
-            </Link>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+
+        {/* Load More Section */}
+        <section className="py-16 px-6 bg-cream-50">
+          <div className="max-w-7xl mx-auto text-center">
+            <button className="px-12 py-4 border border-gray-300 text-gray-600 hover:border-black hover:text-black transition-all duration-300 tracking-[0.15em] text-sm font-medium">
+              LOAD MORE DESIGNS
+            </button>
+          </div>
+        </section>
+
+        {/* CTA Section - Matching Homepage Style */}
+        <section className="py-20 bg-black text-white">
+          <div className="max-w-4xl mx-auto px-6 text-center">
+            <h2 className="font-serif text-3xl md:text-4xl font-medium mb-6">
+              Ready to Transform Your Space?
+            </h2>
+            <p className="text-lg mb-8 text-gray-300 font-light">
+              Let's create something extraordinary together.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={() => setIsBookingOpen(true)}
+                className="inline-flex items-center px-8 py-3 bg-white text-black hover:bg-gray-100 transition-all duration-300 tracking-[0.15em] text-sm font-medium"
+              >
+                BOOK CONSULTATION
+              </button>
+              <Link
+                to="/contact"
+                className="inline-flex items-center px-8 py-3 border border-white text-white hover:bg-white hover:text-black transition-all duration-300 tracking-[0.15em] text-sm font-medium"
+              >
+                GET IN TOUCH
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Enhanced Consultation Booking Modal */}
+        <EnhancedConsultationBooking
+          isOpen={isBookingOpen}
+          onClose={() => setIsBookingOpen(false)}
+        />
+      </div>
+    </PageTransition>
   );
 };
 

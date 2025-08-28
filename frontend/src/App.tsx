@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
+import ToastProvider from './components/ToastProvider';
 import Home from './pages/Home';
 import Designs from './pages/Designs';
 import RoomDetail from './pages/RoomDetail';
@@ -21,6 +22,7 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
         </Routes>
+        <ToastProvider />
       </div>
     </Router>
   );
